@@ -37,3 +37,35 @@
 .app button:hover {
   background-color: #047857;
 }
+
+.status {
+  margin-top: 20px;
+  padding: 12px 20px;
+  border-radius: 8px;
+  font-weight: 500;
+}
+
+.status.idle {
+  color: #64748b;
+  background-color: #e2e8f0;
+}
+
+.status.loading {
+  color: #1d4ed8;
+  background-color: #dbeafe;
+}
+
+.status.success {
+  color: #047857;
+  background-color: #d1fae5;
+}
+
+.status.error {
+  color: #b91c1c;
+  background-color: #fee2e2;
+}
+
+.app button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}

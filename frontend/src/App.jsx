@@ -1,6 +1,8 @@
 import { useState } from "react";
 import "./App.css";
 
+const API_URL = import.meta.env.VITE_API_URL;
+
 function App() {
   const [message, setMessage] = useState("Not connected");
   const [status, setStatus] = useState("idle");
@@ -10,9 +12,7 @@ function App() {
     setMessage("Connecting to backend...");
 
     try {
-      const response = await fetch(
-        "http://localhost:3000/api/v1/health"
-      );
+      const response = await fetch(`${API_URL}/health`);
 
       if (!response.ok) {
         throw new Error("Backend request failed");

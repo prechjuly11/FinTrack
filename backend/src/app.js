@@ -3,10 +3,14 @@ import cors from "cors";
 
 const app = express();
 
+const FRONTEND_URL =
+  process.env.FRONTEND_URL || "http://localhost:5173";
+
+
 // CORS middleware
 app.use(
   cors({
-    origin: "http://localhost:5173",
+    origin: FRONTEND_URL,
   })
 );
 

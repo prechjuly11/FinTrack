@@ -1,6 +1,8 @@
 import express from "express";
 import cors from "cors";
 
+import "./config/supabase.js";
+
 const app = express();
 
 const FRONTEND_URL =

@@ -1,60 +1,49 @@
-import { useState } from "react";
+import { Routes, Route, Navigate } from "react-router";
+
+import LoginPage from "./features/auth/LoginPage";
+import RegisterPage from "./features/auth/RegisterPage";
+import DashboardPage from "./features/dashboard/DashboardPage";
+
+import ProtectedRoute from "./routes/ProtectedRoute";
+import GuestRoute from "./routes/GuestRoute";
+
+import ForgotPasswordPage from "./features/auth/ForgotPasswordPage";
+import ResetPasswordPage from "./features/auth/ResetPasswordPage";
+
 import "./App.css";
 
-const API_URL = import.meta.env.VITE_API_URL;
-
 function App() {
-  const [message, setMessage] = useState("Not connected");
-  const [status, setStatus] = useState("idle");
-
-  async function checkBackend() {
-    setStatus("loading");
-    setMessage("Connecting to backend...");
-
-    try {
-      const response = await fetch(`${API_URL}/health`);
-
-      if (!response.ok) {
-        throw new Error("Backend request failed");
-      }
-
-      const data = await response.json();
-
-      setMessage(data.message);
-      setStatus("success");
-    } catch (error) {
-      setMessage("Unable to connect to backend");
-      setStatus("error");
-
-      console.error(error);
-    }
-  }
-
   return (
-    <main className="app">
-      <h1>FinTrack</h1>
+    <Routes>
+      <Route
+        path="/"
+        element={<Navigate to="/dashboard" replace />}
+      />
 
-      <h2>Smart Personal Finance Management System</h2>
+      <Route element={<GuestRoute />}>
+        <Route path="/login" element={<LoginPage />} />
+        <Route path="/register" element={<RegisterPage />} />
 
-      <p>
-        Track your income, manage expenses,
-        and achieve your financial goals.
-      </p>
+        <Route
+          path="/forgot-password"
+          element={<ForgotPasswordPage />}
+        />
+      </Route>
 
-      <button
-        onClick={checkBackend}
-        disabled={status === "loading"}
-      >
-        {status === "loading"
-          ? "Connecting..."
-          : "Check Backend Connection"}
-      </button>
+      <Route
+        path="/reset-password"
+        element={<ResetPasswordPage />}
+      />
 
-      <p className={`status ${status}`}>
-        {message}
-      </p>
-    </main>
+      <Route element={<ProtectedRoute />}>
+        <Route path="/dashboard" element={<DashboardPage />} />
+      </Route>
+
+      <Route
+        path="*"
+        element={<h1>404 - Page Not Found</h1>}
+      />
+    </Routes>
   );
 }
-
 export default App;

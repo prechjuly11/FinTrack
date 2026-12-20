@@ -10,6 +10,8 @@ import GuestRoute from "./routes/GuestRoute";
 import ForgotPasswordPage from "./features/auth/ForgotPasswordPage";
 import ResetPasswordPage from "./features/auth/ResetPasswordPage";
 
+import CategoriesPage from "./features/categories/CategoriesPage";
+
 import "./App.css";
 
 function App() {
@@ -37,6 +39,7 @@ function App() {
 
       <Route element={<ProtectedRoute />}>
         <Route path="/dashboard" element={<DashboardPage />} />
+        <Route path="/categories" element={<CategoriesPage />} />
       </Route>
 
       <Route

@@ -1,4 +1,10 @@
-import { getTransactions, createTransaction } from "./transaction.service.js";
+import {
+    getTransactions,
+    createTransaction,
+    updateTransaction,
+    deleteTransaction
+} from "./transaction.service.js";
+
 import { AppError } from "../../utils/AppError.js";
 
 export async function getMyTransactions(req, res, next) {
@@ -151,6 +157,100 @@ export async function createMyTransaction(req, res, next) {
             );
         }
 
+        next(error);
+    }
+}
+
+export async function updateMyTransaction(req, res, next) {
+    try {
+        const { id } = req.params;
+
+        const uuidPattern =
+            /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+        if (!uuidPattern.test(id)) {
+            throw new AppError("Invalid transaction ID.", 400);
+        }
+
+        const transactionData = validateTransactionInput(
+            req.body
+        );
+
+        const transaction = await updateTransaction(
+            req.db,
+            req.user.id,
+            id,
+            transactionData
+        );
+
+        if (!transaction) {
+            throw new AppError(
+                "Transaction not found or not editable.",
+                404
+            );
+        }
+
+        return res.status(200).json({
+            message: "Transaction updated successfully.",
+            transaction
+        });
+
+    } catch (error) {
+        if (error.code === "23503") {
+            return next(
+                new AppError(
+                    "The selected category is invalid for this transaction.",
+                    400
+                )
+            );
+        }
+
+        if (error.code === "23514") {
+            return next(
+                new AppError(
+                    "Transaction violates a business rule.",
+                    400
+                )
+            );
+        }
+
+        next(error);
+    }
+}
+
+export async function deleteMyTransaction(req, res, next) {
+    try {
+        const { id } = req.params;
+
+        const uuidPattern =
+            /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+        if (!uuidPattern.test(id)) {
+            throw new AppError(
+                "Invalid transaction ID.",
+                400
+            );
+        }
+
+        const transaction = await deleteTransaction(
+            req.db,
+            req.user.id,
+            id
+        );
+
+        if (!transaction) {
+            throw new AppError(
+                "Transaction not found.",
+                404
+            );
+        }
+
+        return res.status(200).json({
+            message: "Transaction deleted successfully.",
+            id: transaction.id
+        });
+
+    } catch (error) {
         next(error);
     }
 }

@@ -58,3 +58,52 @@ export async function createTransaction(
 
     return data;
 }
+
+export async function updateTransaction(
+    db,
+    userId,
+    transactionId,
+    transaction
+) {
+    const { data, error } = await db
+        .from("transactions")
+        .update({
+            category_id: transaction.category_id,
+            type: transaction.type,
+            amount: transaction.amount,
+            currency: transaction.currency,
+            description: transaction.description,
+            transaction_date: transaction.transaction_date
+        })
+        .eq("id", transactionId)
+        .eq("user_id", userId)
+        .is("exchange_rate_id", null)
+        .select(TRANSACTION_FIELDS)
+        .maybeSingle();
+
+    if (error) {
+        throw error;
+    }
+
+    return data;
+}
+
+export async function deleteTransaction(
+    db,
+    userId,
+    transactionId
+) {
+    const { data, error } = await db
+        .from("transactions")
+        .delete()
+        .eq("id", transactionId)
+        .eq("user_id", userId)
+        .select("id")
+        .maybeSingle();
+
+    if (error) {
+        throw error;
+    }
+
+    return data;
+}

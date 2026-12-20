@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router";
-import { apiGet } from "../../lib/apiClient";
+import { apiGet, apiDelete } from "../../lib/apiClient";
 import TransactionForm from "./TransactionForm";
 
 function TransactionsPage() {
@@ -9,6 +9,15 @@ function TransactionsPage() {
     const [error, setError] = useState("");
 
     const [categories, setCategories] = useState([]);
+
+    const [editingTransaction, setEditingTransaction] =
+    useState(null);
+
+    const [saving, setSaving] = useState(false);
+
+    const [notice, setNotice] = useState("");
+
+    const [deleteError, setDeleteError] = useState("");
 
     useEffect(() => {
         let cancelled = false;
@@ -45,9 +54,14 @@ function TransactionsPage() {
         };
     }, []);
 
-    function handleTransactionCreated(transaction) {
+    async function handleTransactionSaved(transaction, message) {
         setTransactions((previousTransactions) =>
-            [transaction, ...previousTransactions]
+            [
+                transaction,
+                ...previousTransactions.filter(
+                    (item) => item.id !== transaction.id
+                )
+            ]
                 .sort((a, b) =>
                     b.transaction_date.localeCompare(a.transaction_date) ||
                     new Date(b.created_at) - new Date(a.created_at) ||
@@ -55,6 +69,69 @@ function TransactionsPage() {
                 )
                 .slice(0, 100)
         );
+
+        setNotice(message);
+        setEditingTransaction(null);
+
+        try {
+            const result = await apiGet("/api/transactions");
+
+            setTransactions(result.transactions);
+
+        } catch {
+            setNotice(
+                `${message} Refresh the page to update the full list.`
+            );
+        }
+    }
+
+    async function handleDeleteTransaction(transaction) {
+        const confirmed = window.confirm(
+            `Are you sure you want to delete this transaction for ${transaction.amount} ${transaction.currency}?`
+        );
+
+        if (!confirmed) {
+            return;
+        }
+
+        setDeleteError("");
+        setNotice("");
+        setSaving(true);
+
+        try {
+            const result = await apiDelete(
+                `/api/transactions/${transaction.id}`
+            );
+
+            setTransactions((previousTransactions) =>
+                previousTransactions.filter(
+                    (item) => item.id !== result.id
+                )
+            );
+
+            if (editingTransaction?.id === result.id) {
+                setEditingTransaction(null);
+            }
+
+            setNotice(result.message);
+
+            try {
+                const latest = await apiGet("/api/transactions");
+
+                setTransactions(latest.transactions);
+
+            } catch {
+                setNotice(
+                    `${result.message} Refresh the page to update the full list.`
+                );
+            }
+
+        } catch (error) {
+            setDeleteError(error.message);
+
+        } finally {
+            setSaving(false);
+        }
     }
 
     return (
@@ -67,9 +144,19 @@ function TransactionsPage() {
 
             {!loading && !error && (
                 <TransactionForm
+                    key={editingTransaction?.id ?? "new"}
                     categories={categories}
-                    onCreated={handleTransactionCreated}
+                    transaction={editingTransaction}
+                    onSaved={handleTransactionSaved}
+                    onCancel={() => setEditingTransaction(null)}
+                    submitting={saving}
+                    setSubmitting={setSaving}
                 />
+            )}
+            {notice && <p role="status">{notice}</p>}
+
+            {deleteError && (
+                <p role="alert">{deleteError}</p>
             )}
 
             {loading && <p>Loading transactions...</p>}
@@ -93,6 +180,7 @@ function TransactionsPage() {
                                 <th>Type</th>
                                 <th>Amount</th>
                                 <th>Currency</th>
+                                <th>Actions</th>
                             </tr>
                         </thead>
 
@@ -121,6 +209,32 @@ function TransactionsPage() {
                                     </td>
 
                                     <td>{transaction.currency}</td>
+                                    <td>
+                                        <button
+                                            type="button"
+                                            disabled={
+                                                saving ||
+                                                transaction.exchange_rate_id != null
+                                            }
+                                            onClick={() => {
+                                                setNotice("");
+                                                setDeleteError("");
+                                                setEditingTransaction(transaction);
+                                            }}
+                                        >
+                                            Edit
+                                        </button>
+
+                                        <button
+                                            type="button"
+                                            disabled={saving}
+                                            onClick={() =>
+                                                handleDeleteTransaction(transaction)
+                                            }
+                                        >
+                                            Delete
+                                        </button>
+                                    </td>
                                 </tr>
                             ))}
                         </tbody>

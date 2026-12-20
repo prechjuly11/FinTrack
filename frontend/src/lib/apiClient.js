@@ -65,3 +65,7 @@ export function apiPost(path, body) {
 export function apiPatch(path, body) {
     return apiRequest(path, "PATCH", body);
 }
+
+export function apiDelete(path) {
+    return apiRequest(path, "DELETE");
+}

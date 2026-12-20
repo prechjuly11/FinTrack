@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { apiPost } from "../../lib/apiClient";
+import { apiPost, apiPatch } from "../../lib/apiClient";
 
 function getCambodiaToday() {
     return new Date(
@@ -7,27 +7,48 @@ function getCambodiaToday() {
     ).toISOString().slice(0, 10);
 }
 
-function getInitialForm() {
+function getInitialForm(transaction = null) {
     return {
-        type: "expense",
-        category_id: "",
-        amount: "",
-        currency: "USD",
-        transaction_date: getCambodiaToday(),
-        description: ""
+        type: transaction?.type ?? "expense",
+
+        category_id: transaction?.category_id ?? "",
+
+        amount: transaction
+            ? String(transaction.amount)
+            : "",
+
+        currency: transaction?.currency ?? "USD",
+
+        transaction_date:
+            transaction?.transaction_date ?? getCambodiaToday(),
+
+        description: transaction?.description ?? ""
     };
 }
 
-function TransactionForm({ categories, onCreated }) {
-    const [form, setForm] = useState(getInitialForm);
-    const [submitting, setSubmitting] = useState(false);
+function TransactionForm({
+    categories,
+    transaction = null,
+    onSaved,
+    onCancel,
+    submitting,
+    setSubmitting
+}) {
+    const [form, setForm] = useState(
+        () => getInitialForm(transaction)
+    );
+
     const [error, setError] = useState("");
-    const [success, setSuccess] = useState("");
+
+    const isEditing = transaction !== null;
 
     const availableCategories = categories.filter(
-        (category) =>
-            category.type === form.type &&
-            !category.is_archived
+    (category) =>
+        category.type === form.type &&
+        (
+            !category.is_archived ||
+            category.id === transaction?.category_id
+        )
     );
 
     function handleChange(event) {
@@ -44,19 +65,31 @@ function TransactionForm({ categories, onCreated }) {
         event.preventDefault();
 
         setError("");
-        setSuccess("");
         setSubmitting(true);
 
         try {
-            const result = await apiPost(
-                "/api/transactions",
-                form
+            let result;
+
+            if (isEditing) {
+                result = await apiPatch(
+                    `/api/transactions/${transaction.id}`,
+                    form
+                );
+            } else {
+                result = await apiPost(
+                    "/api/transactions",
+                    form
+                );
+            }
+
+            await onSaved(
+                result.transaction,
+                result.message
             );
 
-            onCreated(result.transaction);
-
-            setForm(getInitialForm());
-            setSuccess(result.message);
+            if (!isEditing) {
+                setForm(getInitialForm());
+            }
 
         } catch (error) {
             setError(error.message);
@@ -68,7 +101,9 @@ function TransactionForm({ categories, onCreated }) {
 
     return (
         <section>
-            <h2>Add Transaction</h2>
+            <h2>
+                {isEditing ? "Edit Transaction" : "Add Transaction"}
+            </h2>
 
             <form onSubmit={handleSubmit}>
                 <fieldset disabled={submitting}>
@@ -110,6 +145,7 @@ function TransactionForm({ categories, onCreated }) {
                                     value={category.id}
                                 >
                                     {category.name}
+                                    {category.is_archived ? " (Archived)" : ""}
                                 </option>
                             ))}
                         </select>
@@ -191,14 +227,23 @@ function TransactionForm({ categories, onCreated }) {
                         }
                     >
                         {submitting
-                            ? "Creating..."
-                            : "Add Transaction"}
+                            ? "Saving..."
+                            : isEditing
+                                ? "Save Changes"
+                                : "Add Transaction"}
                     </button>
+                    {isEditing && (
+                        <button
+                            type="button"
+                            onClick={onCancel}
+                            disabled={submitting}
+                        >
+                            Cancel
+                        </button> 
+                    )}
                 </fieldset>
 
                 {error && <p role="alert">{error}</p>}
-
-                {success && <p role="status">{success}</p>}
             </form>
         </section>
     );

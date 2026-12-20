@@ -89,10 +89,14 @@ export default function DashboardPage() {
       >
         {loading ? "Logging out..." : "Log out"}
       </button>
-
-      <Link to="/categories">
-          Manage Categories
-      </Link>
+      <nav> 
+        <Link to="/categories">
+            Manage Categories
+        </Link>
+        <Link to="/transactions">
+            Manage Transactions
+        </Link>
+      </nav>
     </div>
   );
 }

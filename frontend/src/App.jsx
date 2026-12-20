@@ -11,6 +11,7 @@ import ForgotPasswordPage from "./features/auth/ForgotPasswordPage";
 import ResetPasswordPage from "./features/auth/ResetPasswordPage";
 
 import CategoriesPage from "./features/categories/CategoriesPage";
+import TransactionsPage from "./features/transactions/TransactionsPage";
 
 import "./App.css";
 
@@ -40,6 +41,7 @@ function App() {
       <Route element={<ProtectedRoute />}>
         <Route path="/dashboard" element={<DashboardPage />} />
         <Route path="/categories" element={<CategoriesPage />} />
+        <Route path="/transactions" element={<TransactionsPage />} />
       </Route>
 
       <Route

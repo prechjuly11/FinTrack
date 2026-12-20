@@ -4,6 +4,7 @@ import profileRoutes from "./modules/profile/profile.routes.js";
 import { notFound } from "./middleware/notFoundMiddleware.js";
 import { errorHandler } from "./middleware/errorMiddleware.js";
 import categoryRoutes from "./modules/category/category.routes.js";
+import transactionRoutes from "./modules/transaction/transaction.routes.js";
 
 const PORT = Number(process.env.PORT || 3000);
 
@@ -20,6 +21,8 @@ app.get("/api/auth/me", requireAuth, (req, res) => {
 app.use("/api/profile", profileRoutes);
 
 app.use("/api/categories", categoryRoutes);
+
+app.use("/api/transactions", transactionRoutes);
 
 app.use(notFound);
 

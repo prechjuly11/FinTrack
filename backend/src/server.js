@@ -1,6 +1,26 @@
 import app from "./app.js";
+import { requireAuth } from "./middleware/authMiddleware.js";
+import profileRoutes from "./modules/profile/profile.routes.js";
+import { notFound } from "./middleware/notFoundMiddleware.js";
+import { errorHandler } from "./middleware/errorMiddleware.js";
 
 const PORT = Number(process.env.PORT || 3000);
+
+app.get("/api/auth/me", requireAuth, (req, res) => {
+  res.json({
+    message: "Authentication successful.",
+    user: {
+      id: req.user.id,
+      email: req.user.email
+    }
+  });
+});
+
+app.use("/api/profile", profileRoutes);
+
+app.use(notFound);
+
+app.use(errorHandler);
 
 app.listen(PORT, () => {
   console.log(`FinTrack API is running on port ${PORT}`);

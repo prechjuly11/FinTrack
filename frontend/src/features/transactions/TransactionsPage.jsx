@@ -1,21 +1,29 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router";
 import { apiGet } from "../../lib/apiClient";
+import TransactionForm from "./TransactionForm";
 
 function TransactionsPage() {
     const [transactions, setTransactions] = useState([]);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState("");
 
+    const [categories, setCategories] = useState([]);
+
     useEffect(() => {
         let cancelled = false;
 
         async function loadTransactions() {
             try {
-                const result = await apiGet("/api/transactions");
+                const [transactionResult, categoryResult] =
+                    await Promise.all([
+                        apiGet("/api/transactions"),
+                        apiGet("/api/categories")
+                    ]);
 
                 if (!cancelled) {
-                    setTransactions(result.transactions);
+                    setTransactions(transactionResult.transactions);
+                    setCategories(categoryResult.categories);
                 }
 
             } catch (error) {
@@ -37,6 +45,18 @@ function TransactionsPage() {
         };
     }, []);
 
+    function handleTransactionCreated(transaction) {
+        setTransactions((previousTransactions) =>
+            [transaction, ...previousTransactions]
+                .sort((a, b) =>
+                    b.transaction_date.localeCompare(a.transaction_date) ||
+                    new Date(b.created_at) - new Date(a.created_at) ||
+                    b.id.localeCompare(a.id)
+                )
+                .slice(0, 100)
+        );
+    }
+
     return (
         <main>
             <h1>Transactions</h1>
@@ -44,6 +64,13 @@ function TransactionsPage() {
             <Link to="/dashboard">
                 Back to Dashboard
             </Link>
+
+            {!loading && !error && (
+                <TransactionForm
+                    categories={categories}
+                    onCreated={handleTransactionCreated}
+                />
+            )}
 
             {loading && <p>Loading transactions...</p>}
 

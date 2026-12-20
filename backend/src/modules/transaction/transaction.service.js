@@ -16,11 +16,59 @@ const TRANSACTION_FIELDS = `
     )
 `;
 
-export async function getTransactions(db, userId) {
-    const { data, error } = await db
+export async function getTransactions(
+    db,
+    userId,
+    filters = {}
+) {
+    let query = db
         .from("transactions")
         .select(TRANSACTION_FIELDS)
-        .eq("user_id", userId)
+        .eq("user_id", userId);
+
+    if (filters.type) {
+        query = query.eq(
+            "type",
+            filters.type
+        );
+    }
+
+    if (filters.currency) {
+        query = query.eq(
+            "currency",
+            filters.currency
+        );
+    }
+
+    if (filters.category_id) {
+        query = query.eq(
+            "category_id",
+            filters.category_id
+        );
+    }
+
+    if (filters.from) {
+        query = query.gte(
+            "transaction_date",
+            filters.from
+        );
+    }
+
+    if (filters.to) {
+        query = query.lte(
+            "transaction_date",
+            filters.to
+        );
+    }
+
+    if (filters.search) {
+        query = query.ilike(
+            "description",
+            `%${filters.search}%`
+        );
+    }
+
+    const { data, error } = await query
         .order("transaction_date", { ascending: false })
         .order("created_at", { ascending: false })
         .order("id", { ascending: false })

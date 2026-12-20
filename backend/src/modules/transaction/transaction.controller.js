@@ -9,9 +9,14 @@ import { AppError } from "../../utils/AppError.js";
 
 export async function getMyTransactions(req, res, next) {
     try {
+        const filters = validateTransactionFilters(
+            req.query
+        );
+
         const transactions = await getTransactions(
             req.db,
-            req.user.id
+            req.user.id,
+            filters
         );
 
         return res.status(200).json({
@@ -119,6 +124,99 @@ function validateTransactionInput(body) {
         description: trimmedDescription,
         transaction_date
     };
+}
+
+function validateTransactionFilters(query) {
+    const {
+        type,
+        currency,
+        category_id,
+        from,
+        to,
+        search
+    } = query;
+
+    const filters = {};
+
+    if (type !== undefined) {
+        if (!["income", "expense"].includes(type)) {
+            throw new AppError("Invalid transaction type.", 400);
+        }
+
+        filters.type = type;
+    }
+
+    if (currency !== undefined) {
+        if (!["USD", "KHR"].includes(currency)) {
+            throw new AppError("Invalid currency.", 400);
+        }
+
+        filters.currency = currency;
+    }
+
+    if (category_id !== undefined) {
+        const uuidPattern =
+            /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+        if (
+            typeof category_id !== "string" ||
+            !uuidPattern.test(category_id)
+        ) {
+            throw new AppError("Invalid category ID.", 400);
+        }
+
+        filters.category_id = category_id;
+    }
+
+    function isValidDate(value) {
+        if (
+            typeof value !== "string" ||
+            !/^\d{4}-\d{2}-\d{2}$/.test(value) ||
+            value.startsWith("0000")
+        ) {
+            return false;
+        }
+
+        const date = new Date(`${value}T00:00:00Z`);
+
+        return (
+            !Number.isNaN(date.getTime()) &&
+            date.toISOString().slice(0, 10) === value
+        );
+    }
+
+    if (from !== undefined) {
+        if (!isValidDate(from)) {
+            throw new AppError("Invalid starting date.", 400);
+        }
+
+        filters.from = from;
+    }
+
+    if (to !== undefined) {
+        if (!isValidDate(to)) {
+            throw new AppError("Invalid ending date.", 400);
+        }
+
+        filters.to = to;
+    }
+
+    if (filters.from && filters.to && filters.from > filters.to) {
+        throw new AppError(
+            "Starting date cannot be after ending date.",
+            400
+        );
+    }
+
+    if (search !== undefined) {
+        if (typeof search !== "string" || search.length > 100) {
+            throw new AppError("Invalid search keyword.", 400);
+        }
+
+        filters.search = search.trim();
+    }
+
+    return filters;
 }
 
 export async function createMyTransaction(req, res, next) {

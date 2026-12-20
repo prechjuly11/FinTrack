@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Link } from "react-router";
 import { apiGet, apiDelete } from "../../lib/apiClient";
 import TransactionForm from "./TransactionForm";
+import TransactionFilters from "./TransactionFilters";
 
 function TransactionsPage() {
     const [transactions, setTransactions] = useState([]);
@@ -18,6 +19,8 @@ function TransactionsPage() {
     const [notice, setNotice] = useState("");
 
     const [deleteError, setDeleteError] = useState("");
+    const [appliedQuery, setAppliedQuery] = useState("");
+    const [filterError, setFilterError] = useState("");
 
     useEffect(() => {
         let cancelled = false;
@@ -55,32 +58,19 @@ function TransactionsPage() {
     }, []);
 
     async function handleTransactionSaved(transaction, message) {
-        setTransactions((previousTransactions) =>
-            [
-                transaction,
-                ...previousTransactions.filter(
-                    (item) => item.id !== transaction.id
-                )
-            ]
-                .sort((a, b) =>
-                    b.transaction_date.localeCompare(a.transaction_date) ||
-                    new Date(b.created_at) - new Date(a.created_at) ||
-                    b.id.localeCompare(a.id)
-                )
-                .slice(0, 100)
-        );
-
         setNotice(message);
         setEditingTransaction(null);
 
         try {
-            const result = await apiGet("/api/transactions");
+            const result = await apiGet(
+                `/api/transactions${appliedQuery}`
+            );
 
             setTransactions(result.transactions);
 
         } catch {
             setNotice(
-                `${message} Refresh the page to update the full list.`
+                `${message} The list may be outdated. Apply the filters again to refresh it.`
             );
         }
     }
@@ -116,8 +106,7 @@ function TransactionsPage() {
             setNotice(result.message);
 
             try {
-                const latest = await apiGet("/api/transactions");
-
+                const latest = await apiGet(`/api/transactions${appliedQuery}`);
                 setTransactions(latest.transactions);
 
             } catch {
@@ -128,6 +117,43 @@ function TransactionsPage() {
 
         } catch (error) {
             setDeleteError(error.message);
+
+        } finally {
+            setSaving(false);
+        }
+    }
+
+    async function handleApplyFilters(filters) {
+        setFilterError("");
+        setSaving(true);
+
+        try {
+            const params = new URLSearchParams();
+
+            Object.entries(filters).forEach(([key, value]) => {
+                if (value.trim()) {
+                    params.set(key, value.trim());
+                }
+            });
+
+            const queryString = params.toString();
+
+            const query = queryString
+                ? `?${queryString}`
+                : "";
+
+            const result = await apiGet(
+                `/api/transactions${query}`
+            );
+
+            setTransactions(result.transactions);
+            setAppliedQuery(query);
+            setNotice("");
+
+        } catch (error) {
+            setFilterError(
+                `${error.message} Showing previous results.`
+            );
 
         } finally {
             setSaving(false);
@@ -166,10 +192,20 @@ function TransactionsPage() {
             {!loading && !error && transactions.length === 0 && (
                 <p>No transactions found.</p>
             )}
+                {!loading && !error && (
+                    <TransactionFilters
+                        categories={categories}
+                        onApply={handleApplyFilters}
+                        disabled={saving}
+                    />
+                )}
 
+                {filterError && (
+                    <p role="alert">{filterError}</p>
+                )}
             {!loading && !error && transactions.length > 0 && (
                 <>
-                    <p>Showing up to 100 recent transactions.</p>
+                    <p>Showing {transactions.length} matching transactions (maximum 100).</p>
 
                     <table>
                         <thead>

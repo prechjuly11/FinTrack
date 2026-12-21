@@ -1,71 +1,498 @@
-.app {
-  min-height: 100vh;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  text-align: center;
-  padding: 24px;
+/* ==========================================
+   APPLICATION LAYOUT
+   ========================================== */
+
+.app-shell {
+    display: grid;
+    grid-template-columns: 230px minmax(0, 1fr);
+
+    min-height: 100vh;
 }
 
-.app h1 {
-  font-size: 48px;
-  color: #059669;
-  margin-bottom: 12px;
+
+/* ==========================================
+   SIDEBAR
+   ========================================== */
+
+.sidebar {
+    position: sticky;
+    top: 0;
+
+    display: flex;
+    flex-direction: column;
+    gap: 32px;
+
+    height: 100vh;
+
+    padding: 30px 17px;
+
+    background: #143e32;
+    color: #ffffff;
 }
 
-.app h2 {
-  font-size: 24px;
-  margin: 0;
+
+/* ==========================================
+   APPLICATION BRAND
+   ========================================== */
+
+.brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+
+    padding-left: 8px;
+
+    font-size: 23px;
+    font-weight: 750;
+    letter-spacing: -0.04em;
 }
 
-.app p {
-  color: #64748b;
-  line-height: 1.6;
-  max-width: 500px;
+.brand-mark {
+    display: grid;
+    place-items: center;
+
+    width: 36px;
+    height: 36px;
+
+    border-radius: 10px;
+
+    background: #b9e9c7;
+    color: #143e32;
 }
 
-.app button {
-  background-color: #059669;
-  color: white;
-  border: none;
-  padding: 12px 24px;
-  border-radius: 8px;
-  cursor: pointer;
+
+/* ==========================================
+   SIDEBAR NAVIGATION
+   ========================================== */
+
+.sidebar nav {
+    display: grid;
+    gap: 6px;
 }
 
-.app button:hover {
-  background-color: #047857;
+.sidebar nav a {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+
+    padding: 12px;
+
+    border-radius: 8px;
+
+    color: #d4e6dc;
+
+    font-size: 14px;
+    font-weight: 500;
+    text-decoration: none;
+
+    transition: background-color 150ms ease;
 }
+
+.sidebar nav a:hover {
+    background: #ffffff10;
+}
+
+.sidebar nav a.active {
+    background: #ffffff20;
+    color: #ffffff;
+
+    font-weight: 700;
+}
+
+.sidebar nav a span {
+    width: 20px;
+
+    font-size: 19px;
+    text-align: center;
+}
+
+
+/* ==========================================
+   SIDEBAR FOOTER
+   ========================================== */
+
+.sidebar-foot {
+    display: grid;
+    gap: 10px;
+
+    margin-top: auto;
+}
+
+.sidebar-foot span {
+    overflow-wrap: anywhere;
+}
+
+.sidebar-foot button {
+    width: 100%;
+}
+
+
+/* ==========================================
+   MAIN WORKSPACE
+   ========================================== */
+
+.workspace {
+    align-self: start;
+
+    width: 100%;
+    max-width: 1450px;
+    min-width: 0;
+
+    margin: 0 auto;
+    padding: 38px 40px;
+}
+
+
+/* ==========================================
+   PAGE HEADER
+   ========================================== */
+
+.page-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 15px;
+}
+
+.eyebrow {
+    color: #62776b;
+
+    font-size: 12px;
+    font-weight: 700;
+
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+}
+
+
+/* ==========================================
+   FINANCIAL SUMMARY CARDS
+   ========================================== */
+
+.metric-grid {
+    display: grid;
+    grid-template-columns:
+        repeat(auto-fit, minmax(180px, 1fr));
+
+    gap: 14px;
+
+    margin: 16px 0;
+}
+
+.metric-grid section {
+    margin: 0;
+
+    overflow-wrap: anywhere;
+}
+
+.metric {
+    display: grid;
+    gap: 12px;
+}
+
+.metric strong {
+    font-size: 25px;
+    letter-spacing: -0.04em;
+}
+
+
+/* ==========================================
+   MONTH SELECTION
+   ========================================== */
+
+.month-control {
+    width: 210px;
+    max-width: 100%;
+
+    margin: 16px 0;
+}
+
+
+/* ==========================================
+   TWO-COLUMN DASHBOARD
+   ========================================== */
+
+.two-col {
+    display: grid;
+    grid-template-columns:
+        minmax(0, 1.5fr)
+        minmax(0, 1fr);
+
+    gap: 18px;
+}
+
+
+/* ==========================================
+   LIST ROWS
+   ========================================== */
+
+.list-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    gap: 10px;
+
+    padding: 12px 0;
+
+    border-bottom: 1px solid #e7ede8;
+
+    overflow-wrap: anywhere;
+}
+
+.list-row h2 {
+    margin: 0;
+}
+
+
+/* ==========================================
+   INCOME AND EXPENSE COLORS
+   ========================================== */
+
+.positive {
+    color: #19744c;
+}
+
+.negative {
+    color: #b54034;
+}
+
+
+/* ==========================================
+   STATUS INDICATORS
+   ========================================== */
 
 .status {
-  margin-top: 20px;
-  padding: 12px 20px;
-  border-radius: 8px;
-  font-weight: 500;
+    display: inline-block;
+
+    padding: 5px 10px;
+
+    border-radius: 30px;
+
+    background: #e7f1e9;
+    color: #276347;
+
+    font-size: 12px;
 }
 
-.status.idle {
-  color: #64748b;
-  background-color: #e2e8f0;
+
+/* Budget Warning: 80% */
+
+.status.warning {
+    background: #fff0ce;
+    color: #8a5b00;
 }
 
-.status.loading {
-  color: #1d4ed8;
-  background-color: #dbeafe;
+
+/* Budget Reached or Exceeded: 100% */
+
+.status.reached,
+.status.exceeded {
+    background: #fce4df;
+    color: #a83a30;
 }
 
-.status.success {
-  color: #047857;
-  background-color: #d1fae5;
+
+/* ==========================================
+   ACTION BUTTON GROUPS
+   ========================================== */
+
+.actions {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+
+    gap: 8px;
+
+    margin: 12px 0;
 }
 
-.status.error {
-  color: #b91c1c;
-  background-color: #fee2e2;
+
+/* ==========================================
+   SAVINGS CONTRIBUTIONS
+   ========================================== */
+
+.contributions {
+    margin-top: 18px;
+    padding-top: 16px;
+
+    border-top: 1px solid #e2ebe4;
 }
 
-.app button:disabled {
-  opacity: 0.6;
-  cursor: not-allowed;
+
+/* ==========================================
+   WORKSPACE FORMS AND TABLES
+   ========================================== */
+
+.workspace > main > form,
+.workspace > main > div > form {
+    padding: 16px;
+
+    border-radius: 12px;
+
+    background: #ffffff;
+}
+
+.workspace main > table {
+    display: block;
+
+    overflow-x: auto;
+}
+
+
+/* ==========================================
+   AUTHENTICATION PAGES
+   ========================================== */
+
+.auth-card {
+    width: 100%;
+    max-width: 480px;
+
+    margin: 7vh auto;
+    padding: 28px;
+
+    border: 1px solid #dce6df;
+    border-radius: 16px;
+
+    background: #ffffff;
+
+    box-shadow: 0 12px 48px #123b2410;
+}
+
+.auth-card h1 {
+    color: #17644d;
+
+    font-size: 40px;
+    font-weight: 750;
+    letter-spacing: -0.04em;
+}
+
+.auth-card form {
+    margin: 20px 0;
+}
+
+.auth-card form > button[type="submit"] {
+    width: 100%;
+}
+
+.auth-card > p {
+    color: var(--muted);
+}
+
+
+/* ==========================================
+   RESPONSIVE DESIGN: TABLETS
+   ========================================== */
+
+@media (max-width: 900px) {
+
+    .app-shell {
+        grid-template-columns:
+            185px minmax(0, 1fr);
+    }
+
+    .workspace {
+        padding: 24px;
+    }
+
+    .two-col {
+        grid-template-columns: 1fr;
+    }
+
+}
+
+
+/* ==========================================
+   RESPONSIVE DESIGN: MOBILE PHONES
+   ========================================== */
+
+@media (max-width: 650px) {
+
+    .app-shell {
+        display: block;
+    }
+
+
+    /* Mobile Navigation */
+
+    .sidebar {
+        position: static;
+
+        height: auto;
+
+        padding: 15px;
+
+        gap: 12px;
+    }
+
+    .sidebar nav {
+        display: flex;
+
+        overflow-x: auto;
+
+        gap: 6px;
+    }
+
+    .sidebar nav a {
+        flex: none;
+
+        padding: 9px;
+
+        font-size: 13px;
+    }
+
+    .sidebar nav a span {
+        display: none;
+    }
+
+    .sidebar-foot {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+    }
+
+    .sidebar-foot button {
+        width: auto;
+    }
+
+
+    /* Mobile Workspace */
+
+    .workspace {
+        padding: 20px 14px;
+    }
+
+
+    /* Mobile Dashboard Cards */
+
+    .metric-grid {
+        grid-template-columns:
+            repeat(2, minmax(0, 1fr));
+
+        gap: 9px;
+    }
+
+    .metric-grid section {
+        padding: 13px;
+    }
+
+    .metric strong {
+        font-size: 20px;
+    }
+
+    section {
+        padding: 14px;
+    }
+
+
+    /* Mobile Authentication Pages */
+
+    .auth-card {
+        width: calc(100% - 24px);
+
+        margin: 20px auto;
+        padding: 20px;
+    }
+
 }

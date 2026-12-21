@@ -1,92 +1,271 @@
 import { useState } from "react";
-import { loginUser } from "./authService";
+
 import { Link } from "react-router";
 
+import { loginUser } from "./authService";
+
+import { useGuestLanguage } from "../../lib/i18n";
+
+
+// ==========================================
+// LOGIN PAGE COMPONENT
+// ==========================================
+
 function LoginPage() {
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
 
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState("");
-  const [message, setMessage] = useState("");
+    const {
+        t,
+        language,
+        toggle
+    } = useGuestLanguage();
 
-  async function handleSubmit(event) {
-    event.preventDefault();
 
-    setError("");
-    setMessage("");
+    // Login form states.
 
-    try {
-      setLoading(true);
+    const [email, setEmail] = useState("");
 
-      const data = await loginUser(email.trim(), password);
+    const [password, setPassword] = useState("");
 
-      setMessage("Login successful!");
 
-      setPassword("");
+    // Request states.
 
-      console.log("Authenticated:", Boolean(data.session));
+    const [loading, setLoading] = useState(false);
 
-    } catch (error) {
-      setError(error.message);
+    const [error, setError] = useState("");
 
-    } finally {
-      setLoading(false);
+    const [message, setMessage] = useState("");
+
+
+    // ==========================================
+    // HANDLE LOGIN
+    // ==========================================
+
+    async function handleSubmit(event) {
+        event.preventDefault();
+
+        setError("");
+
+        setMessage("");
+
+        setLoading(true);
+
+        try {
+
+            await loginUser(
+                email.trim(),
+                password
+            );
+
+            setMessage(
+                t(
+                    "Login successful!",
+                    "ចូលគណនីដោយជោគជ័យ!"
+                )
+            );
+
+            setPassword("");
+
+        } catch (error) {
+
+            setError(error.message);
+
+        } finally {
+
+            setLoading(false);
+
+        }
     }
-  }
 
-  return (
-    <div>
-      <h1>FinTrack</h1>
-      <h2>Welcome back</h2>
 
-      <form onSubmit={handleSubmit}>
-        <div>
-          <label htmlFor="login-email">Email address</label>
+    // ==========================================
+    // RENDER LOGIN PAGE
+    // ==========================================
 
-          <input
-            id="login-email"
-            type="email"
-            value={email}
-            onChange={(event) => setEmail(event.target.value)}
-            autoComplete="email"
-            required
-          />
+    return (
+        <div className="auth-card">
+
+
+            {/* Application Brand */}
+
+            <h1>
+                FinTrack
+            </h1>
+
+
+            {/* Language Selection */}
+
+            <button
+                type="button"
+                className="secondary"
+                onClick={toggle}
+            >
+                {language === "en"
+                    ? "ខ្មែរ"
+                    : "English"
+                }
+            </button>
+
+
+            <h2>
+
+                {t(
+                    "Welcome back",
+                    "សូមស្វាគមន៍មកវិញ"
+                )}
+
+            </h2>
+
+
+            {/* Login Form */}
+
+            <form onSubmit={handleSubmit}>
+
+
+                {/* Email Address */}
+
+                <div>
+
+                    <label htmlFor="login-email">
+
+                        {t(
+                            "Email address",
+                            "អាសយដ្ឋានអ៊ីមែល"
+                        )}
+
+                    </label>
+
+                    <input
+                        id="login-email"
+                        type="email"
+                        value={email}
+                        onChange={(event) =>
+                            setEmail(event.target.value)
+                        }
+                        autoComplete="email"
+                        disabled={loading}
+                        required
+                    />
+
+                </div>
+
+
+                {/* Password */}
+
+                <div>
+
+                    <label htmlFor="login-password">
+
+                        {t(
+                            "Password",
+                            "ពាក្យសម្ងាត់"
+                        )}
+
+                    </label>
+
+                    <input
+                        id="login-password"
+                        type="password"
+                        value={password}
+                        onChange={(event) =>
+                            setPassword(event.target.value)
+                        }
+                        autoComplete="current-password"
+                        disabled={loading}
+                        required
+                    />
+
+                </div>
+
+
+                {/* Error Message */}
+
+                {error && (
+
+                    <p role="alert">
+                        {error}
+                    </p>
+
+                )}
+
+
+                {/* Success Message */}
+
+                {message && (
+
+                    <p role="status">
+                        {message}
+                    </p>
+
+                )}
+
+
+                {/* Login Button */}
+
+                <button
+                    type="submit"
+                    disabled={loading}
+                >
+
+                    {loading
+
+                        ? t(
+                            "Signing in...",
+                            "កំពុងចូល..."
+                        )
+
+                        : t(
+                            "Sign in",
+                            "ចូលគណនី"
+                        )
+
+                    }
+
+                </button>
+
+            </form>
+
+
+            {/* Forgot Password Link */}
+
+            <p>
+
+                <Link to="/forgot-password">
+
+                    {t(
+                        "Forgot password?",
+                        "ភ្លេចពាក្យសម្ងាត់?"
+                    )}
+
+                </Link>
+
+            </p>
+
+
+            {/* Registration Link */}
+
+            <p>
+
+                {t(
+                    "Don't have an account?",
+                    "មិនទាន់មានគណនី?"
+                )}
+
+                {" "}
+
+                <Link to="/register">
+
+                    {t(
+                        "Create an account",
+                        "បង្កើតគណនី"
+                    )}
+
+                </Link>
+
+            </p>
+
         </div>
-
-        <div>
-          <label htmlFor="login-password">Password</label>
-
-          <input
-            id="login-password"
-            type="password"
-            value={password}
-            onChange={(event) => setPassword(event.target.value)}
-            autoComplete="current-password"
-            required
-          />
-        </div>
-
-        {error && <p role="alert">{error}</p>}
-
-        {message && <p role="status">{message}</p>}
-
-        <button type="submit" disabled={loading}>
-          {loading ? "Signing in..." : "Sign in"}
-        </button>
-      </form>
-      <p>
-        <Link to="/forgot-password">
-          Forgot password?
-        </Link>
-      </p>
-        <p>
-            Don't have an account?{" "}
-            <Link to="/register">Create an account</Link>
-        </p>
-
-    </div>
-  );
+    );
 }
+
 
 export default LoginPage;

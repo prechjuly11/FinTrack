@@ -1,10 +1,36 @@
 import { Router } from "express";
 
 import { requireAuth } from "../../middleware/authMiddleware.js";
-import { getMyProfile } from "./profile.controller.js";
+
+import {
+    getMyProfile,
+    updateMyProfile
+} from "./profile.controller.js";
+
 
 const router = Router();
 
-router.get("/", requireAuth, getMyProfile);
+
+// ==========================================
+// GET AUTHENTICATED USER PROFILE
+// ==========================================
+
+router.get(
+    "/",
+    requireAuth,
+    getMyProfile
+);
+
+
+// ==========================================
+// UPDATE AUTHENTICATED USER PROFILE
+// ==========================================
+
+router.patch(
+    "/",
+    requireAuth,
+    updateMyProfile
+);
+
 
 export default router;

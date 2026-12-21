@@ -2,6 +2,8 @@ import { Router } from "express";
 
 import { requireAuth } from "../../middleware/authMiddleware.js";
 
+import { prepareRate } from "../rates/rates.service.js";
+
 import {
     getMyTransactions,
     createMyTransaction,
@@ -9,14 +11,61 @@ import {
     deleteMyTransaction
 } from "./transaction.controller.js";
 
+
 const router = Router();
 
-router.get("/", requireAuth, getMyTransactions);
 
-router.post("/", requireAuth, createMyTransaction);
+// ==========================================
+// AUTHENTICATION MIDDLEWARE
+// ==========================================
 
-router.patch("/:id", requireAuth, updateMyTransaction);
+router.use(requireAuth);
 
-router.delete("/:id", requireAuth, deleteMyTransaction);
+
+// ==========================================
+// GET ALL USER TRANSACTIONS
+// GET /api/transactions
+// ==========================================
+
+router.get(
+    "/",
+    getMyTransactions
+);
+
+
+// ==========================================
+// CREATE TRANSACTION
+// POST /api/transactions
+// ==========================================
+
+router.post(
+    "/",
+    prepareRate,
+    createMyTransaction
+);
+
+
+// ==========================================
+// UPDATE TRANSACTION
+// PATCH /api/transactions/:id
+// ==========================================
+
+router.patch(
+    "/:id",
+    prepareRate,
+    updateMyTransaction
+);
+
+
+// ==========================================
+// DELETE TRANSACTION
+// DELETE /api/transactions/:id
+// ==========================================
+
+router.delete(
+    "/:id",
+    deleteMyTransaction
+);
+
 
 export default router;

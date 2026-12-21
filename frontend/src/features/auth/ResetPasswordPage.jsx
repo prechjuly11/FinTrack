@@ -1,120 +1,225 @@
 import { useState } from "react";
+
 import { Link } from "react-router";
-import { useAuth } from "./AuthContext";
-import { resetPassword } from "./authService";
 
-export default function ResetPasswordPage() {
-  const { user, loading: authLoading } = useAuth();
+import { requestPasswordReset } from "./authService";
 
-  const [password, setPassword] = useState("");
-  const [confirmPassword, setConfirmPassword] = useState("");
+import { useGuestLanguage } from "../../lib/i18n";
 
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState("");
-  const [message, setMessage] = useState("");
 
-  async function handleSubmit(event) {
-    event.preventDefault();
+// ==========================================
+// FORGOT PASSWORD PAGE COMPONENT
+// ==========================================
 
-    setError("");
-    setMessage("");
+export default function ForgotPasswordPage() {
 
-    if (password.length < 8) {
-      setError("Password must be at least 8 characters.");
-      return;
+    const {
+        t,
+        language,
+        toggle
+    } = useGuestLanguage();
+
+
+    // Form state.
+
+    const [email, setEmail] = useState("");
+
+
+    // Request states.
+
+    const [loading, setLoading] = useState(false);
+
+    const [error, setError] = useState("");
+
+    const [message, setMessage] = useState("");
+
+
+    // ==========================================
+    // HANDLE PASSWORD RESET REQUEST
+    // ==========================================
+
+    async function handleSubmit(event) {
+        event.preventDefault();
+
+        setError("");
+
+        setMessage("");
+
+        setLoading(true);
+
+        try {
+
+            await requestPasswordReset(
+                email.trim()
+            );
+
+
+            // Display a generic confirmation message.
+
+            setMessage(
+                t(
+                    "If an account exists, password reset instructions will be sent to your email.",
+                    "ប្រសិនបើមានគណនី ការណែនាំសម្រាប់កំណត់ពាក្យសម្ងាត់ឡើងវិញនឹងត្រូវបានផ្ញើទៅអ៊ីមែលរបស់អ្នក។"
+                )
+            );
+
+        } catch {
+
+            setError(
+                t(
+                    "Unable to process your request. Please try again later.",
+                    "មិនអាចដំណើរការសំណើរបស់អ្នកបានទេ។ សូមព្យាយាមម្តងទៀតនៅពេលក្រោយ។"
+                )
+            );
+
+        } finally {
+
+            setLoading(false);
+
+        }
     }
 
-    if (password !== confirmPassword) {
-      setError("Passwords do not match.");
-      return;
-    }
 
-    try {
-      setLoading(true);
+    // ==========================================
+    // RENDER FORGOT PASSWORD PAGE
+    // ==========================================
 
-      await resetPassword(password);
-
-      setMessage("Password updated successfully!");
-
-      setPassword("");
-      setConfirmPassword("");
-
-    } catch (error) {
-      setError(error.message);
-
-    } finally {
-      setLoading(false);
-    }
-  }
-
-  if (authLoading) {
-    return <p>Checking authentication...</p>;
-  }
-
-  if (!user) {
     return (
-      <div>
-        <h2>No valid authentication session</h2>
-        <p>Please request a new password reset link.</p>
+        <div className="auth-card">
 
-        <Link to="/forgot-password">
-          Request another link
-        </Link>
-      </div>
-    );
-  }
 
-  return (
-    <div>
-      <h1>FinTrack</h1>
-      <h2>Reset your password</h2>
+            {/* Application Brand */}
 
-      <p>Account: {user.email}</p>
+            <h1>
+                FinTrack
+            </h1>
 
-      {message ? (
-        <div>
-          <p role="status">{message}</p>
-          <Link to="/dashboard">Continue to dashboard</Link>
+
+            {/* Language Selection */}
+
+            <button
+                type="button"
+                className="secondary"
+                onClick={toggle}
+            >
+                {language === "en"
+                    ? "ខ្មែរ"
+                    : "English"
+                }
+            </button>
+
+
+            <h2>
+
+                {t(
+                    "Forgot password?",
+                    "ភ្លេចពាក្យសម្ងាត់?"
+                )}
+
+            </h2>
+
+            <p>
+
+                {t(
+                    "Enter your email address to request a password reset link.",
+                    "បញ្ចូលអាសយដ្ឋានអ៊ីមែលរបស់អ្នក ដើម្បីស្នើសុំតំណកំណត់ពាក្យសម្ងាត់ឡើងវិញ។"
+                )}
+
+            </p>
+
+
+            {/* Password Reset Request Form */}
+
+            <form onSubmit={handleSubmit}>
+
+
+                {/* Email Address */}
+
+                <div>
+
+                    <label htmlFor="email">
+
+                        {t(
+                            "Email address",
+                            "អាសយដ្ឋានអ៊ីមែល"
+                        )}
+
+                    </label>
+
+                    <input
+                        id="email"
+                        type="email"
+                        value={email}
+                        onChange={(event) =>
+                            setEmail(event.target.value)
+                        }
+                        autoComplete="email"
+                        disabled={loading}
+                        required
+                    />
+
+                </div>
+
+
+                {/* Error Message */}
+
+                {error && (
+
+                    <p role="alert">
+                        {error}
+                    </p>
+
+                )}
+
+
+                {/* Success Message */}
+
+                {message && (
+
+                    <p role="status">
+                        {message}
+                    </p>
+
+                )}
+
+
+                {/* Submit Button */}
+
+                <button
+                    type="submit"
+                    disabled={loading}
+                >
+
+                    {loading
+
+                        ? t(
+                            "Sending...",
+                            "កំពុងផ្ញើ..."
+                        )
+
+                        : t(
+                            "Send reset link",
+                            "ផ្ញើតំណកំណត់ពាក្យសម្ងាត់ឡើងវិញ"
+                        )
+
+                    }
+
+                </button>
+
+            </form>
+
+
+            {/* Return to Login */}
+
+            <Link to="/login">
+
+                {t(
+                    "Back to login",
+                    "ត្រឡប់ទៅចូលគណនី"
+                )}
+
+            </Link>
+
         </div>
-      ) : (
-        <form onSubmit={handleSubmit}>
-          <div>
-            <label htmlFor="password">New password</label>
-
-            <input
-              id="password"
-              type="password"
-              value={password}
-              onChange={(event) => setPassword(event.target.value)}
-              autoComplete="new-password"
-              required
-            />
-          </div>
-
-          <div>
-            <label htmlFor="confirmPassword">
-              Confirm new password
-            </label>
-
-            <input
-              id="confirmPassword"
-              type="password"
-              value={confirmPassword}
-              onChange={(event) =>
-                setConfirmPassword(event.target.value)
-              }
-              autoComplete="new-password"
-              required
-            />
-          </div>
-
-          {error && <p role="alert">{error}</p>}
-
-          <button type="submit" disabled={loading}>
-            {loading ? "Updating..." : "Update password"}
-          </button>
-        </form>
-      )}
-    </div>
-  );
+    );
 }

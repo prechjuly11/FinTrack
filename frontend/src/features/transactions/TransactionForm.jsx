@@ -1,13 +1,23 @@
 import { useState } from "react";
-import { apiPost, apiPatch } from "../../lib/apiClient";
 
-function getCambodiaToday() {
-    return new Date(
-        Date.now() + 7 * 60 * 60 * 1000
-    ).toISOString().slice(0, 10);
-}
+import {
+    apiPost,
+    apiPatch
+} from "../../lib/apiClient";
 
-function getInitialForm(transaction = null) {
+import { today } from "../../lib/finance";
+
+import { useSettings } from "../settings/SettingsContext";
+
+
+// ==========================================
+// INITIAL TRANSACTION FORM VALUES
+// ==========================================
+
+function getInitialForm(
+    transaction = null,
+    preferredCurrency = "USD"
+) {
     return {
         type: transaction?.type ?? "expense",
 
@@ -17,14 +27,20 @@ function getInitialForm(transaction = null) {
             ? String(transaction.amount)
             : "",
 
-        currency: transaction?.currency ?? "USD",
+        currency: transaction?.currency
+            ?? preferredCurrency,
 
-        transaction_date:
-            transaction?.transaction_date ?? getCambodiaToday(),
+        transaction_date: transaction?.transaction_date
+            ?? today(),
 
         description: transaction?.description ?? ""
     };
 }
+
+
+// ==========================================
+// TRANSACTION FORM COMPONENT
+// ==========================================
 
 function TransactionForm({
     categories,
@@ -34,32 +50,60 @@ function TransactionForm({
     submitting,
     setSubmitting
 }) {
+
+    const { currency, t } = useSettings();
+
     const [form, setForm] = useState(
-        () => getInitialForm(transaction)
+        () => getInitialForm(
+            transaction,
+            currency
+        )
     );
 
     const [error, setError] = useState("");
 
     const isEditing = transaction !== null;
 
+
+    // ==========================================
+    // FILTER AVAILABLE CATEGORIES
+    // ==========================================
+
     const availableCategories = categories.filter(
-    (category) =>
-        category.type === form.type &&
-        (
-            !category.is_archived ||
-            category.id === transaction?.category_id
-        )
+        (category) =>
+
+            category.type === form.type &&
+
+            (
+                !category.is_archived ||
+                category.id === transaction?.category_id
+            )
     );
 
+
+    // ==========================================
+    // HANDLE FORM INPUT CHANGES
+    // ==========================================
+
     function handleChange(event) {
+
         const { name, value } = event.target;
 
         setForm((previousForm) => ({
             ...previousForm,
+
             [name]: value,
-            ...(name === "type" ? { category_id: "" } : {})
+
+            ...(name === "type"
+                ? { category_id: "" }
+                : {})
         }));
     }
+
+
+    // ==========================================
+    // CREATE OR UPDATE TRANSACTION
+    // ==========================================
 
     async function handleSubmit(event) {
         event.preventDefault();
@@ -68,48 +112,98 @@ function TransactionForm({
         setSubmitting(true);
 
         try {
+
             let result;
 
             if (isEditing) {
+
                 result = await apiPatch(
                     `/api/transactions/${transaction.id}`,
                     form
                 );
+
             } else {
+
                 result = await apiPost(
                     "/api/transactions",
                     form
                 );
+
             }
+
+
+            // Notify the parent component.
 
             await onSaved(
                 result.transaction,
                 result.message
             );
 
+
+            // Reset the form after creating a transaction.
+
             if (!isEditing) {
-                setForm(getInitialForm());
+
+                setForm(
+                    getInitialForm(
+                        null,
+                        currency
+                    )
+                );
+
             }
 
         } catch (error) {
+
             setError(error.message);
 
         } finally {
+
             setSubmitting(false);
+
         }
     }
 
+
+    // ==========================================
+    // RENDER TRANSACTION FORM
+    // ==========================================
+
     return (
         <section>
+
             <h2>
-                {isEditing ? "Edit Transaction" : "Add Transaction"}
+
+                {isEditing
+
+                    ? t(
+                        "Edit Transaction",
+                        "កែប្រែប្រតិបត្តិការ"
+                    )
+
+                    : t(
+                        "Add Transaction",
+                        "បន្ថែមប្រតិបត្តិការ"
+                    )
+
+                }
+
             </h2>
 
             <form onSubmit={handleSubmit}>
+
                 <fieldset disabled={submitting}>
+
+
+                    {/* Transaction Type */}
+
                     <div>
+
                         <label htmlFor="transactionType">
-                            Transaction type
+                            {t(
+                                "Transaction type",
+                                "ប្រភេទប្រតិបត្តិការ"
+                            )}
                         </label>
 
                         <select
@@ -118,14 +212,29 @@ function TransactionForm({
                             value={form.type}
                             onChange={handleChange}
                         >
-                            <option value="expense">Expense</option>
-                            <option value="income">Income</option>
+
+                            <option value="expense">
+                                {t("Expense", "ចំណាយ")}
+                            </option>
+
+                            <option value="income">
+                                {t("Income", "ចំណូល")}
+                            </option>
+
                         </select>
+
                     </div>
 
+
+                    {/* Transaction Category */}
+
                     <div>
+
                         <label htmlFor="transactionCategory">
-                            Category
+                            {t(
+                                "Category",
+                                "ប្រភេទ"
+                            )}
                         </label>
 
                         <select
@@ -135,25 +244,46 @@ function TransactionForm({
                             onChange={handleChange}
                             required
                         >
+
                             <option value="">
-                                Select a category
+                                {t(
+                                    "Select a category",
+                                    "ជ្រើសរើសប្រភេទ"
+                                )}
                             </option>
 
-                            {availableCategories.map((category) => (
-                                <option
-                                    key={category.id}
-                                    value={category.id}
-                                >
-                                    {category.name}
-                                    {category.is_archived ? " (Archived)" : ""}
-                                </option>
-                            ))}
+                            {availableCategories.map(
+                                (category) => (
+
+                                    <option
+                                        key={category.id}
+                                        value={category.id}
+                                    >
+
+                                        {category.name}
+
+                                        {category.is_archived
+                                            ? " (Archived)"
+                                            : ""}
+                                    </option>
+
+                                )
+                            )}
+
                         </select>
+
                     </div>
 
+
+                    {/* Transaction Amount */}
+
                     <div>
+
                         <label htmlFor="transactionAmount">
-                            Amount
+                            {t(
+                                "Amount",
+                                "ចំនួនទឹកប្រាក់"
+                            )}
                         </label>
 
                         <input
@@ -161,17 +291,25 @@ function TransactionForm({
                             name="amount"
                             type="number"
                             min="0.01"
-                            step="0.01"
                             max="999999999999.99"
+                            step="0.01"
                             value={form.amount}
                             onChange={handleChange}
                             required
                         />
+
                     </div>
 
+
+                    {/* Transaction Currency */}
+
                     <div>
+
                         <label htmlFor="transactionCurrency">
-                            Currency
+                            {t(
+                                "Currency",
+                                "រូបិយប័ណ្ណ"
+                            )}
                         </label>
 
                         <select
@@ -180,30 +318,53 @@ function TransactionForm({
                             value={form.currency}
                             onChange={handleChange}
                         >
-                            <option value="USD">USD</option>
-                            <option value="KHR">KHR</option>
+
+                            <option value="USD">
+                                USD
+                            </option>
+
+                            <option value="KHR">
+                                KHR
+                            </option>
+
                         </select>
+
                     </div>
 
+
+                    {/* Transaction Date */}
+
                     <div>
+
                         <label htmlFor="transactionDate">
-                            Transaction date
+                            {t(
+                                "Transaction date",
+                                "កាលបរិច្ឆេទ"
+                            )}
                         </label>
 
                         <input
                             id="transactionDate"
                             name="transaction_date"
                             type="date"
-                            max={getCambodiaToday()}
+                            max={today()}
                             value={form.transaction_date}
                             onChange={handleChange}
                             required
                         />
+
                     </div>
 
+
+                    {/* Transaction Description */}
+
                     <div>
+
                         <label htmlFor="transactionDescription">
-                            Description (optional)
+                            {t(
+                                "Description (optional)",
+                                "ការពិពណ៌នា (មិនចាំបាច់)"
+                            )}
                         </label>
 
                         <textarea
@@ -213,11 +374,25 @@ function TransactionForm({
                             onChange={handleChange}
                             maxLength={500}
                         />
+
                     </div>
 
+
+                    {/* Empty Category Warning */}
+
                     {availableCategories.length === 0 && (
-                        <p>No active categories for this transaction type.</p>
+
+                        <p>
+                            {t(
+                                "No active categories for this transaction type.",
+                                "មិនមានប្រភេទសកម្មសម្រាប់ប្រតិបត្តិការនេះទេ។"
+                            )}
+                        </p>
+
                     )}
+
+
+                    {/* Submit Button */}
 
                     <button
                         type="submit"
@@ -226,27 +401,67 @@ function TransactionForm({
                             availableCategories.length === 0
                         }
                     >
+
                         {submitting
-                            ? "Saving..."
+
+                            ? t(
+                                "Saving...",
+                                "កំពុងរក្សាទុក..."
+                            )
+
                             : isEditing
-                                ? "Save Changes"
-                                : "Add Transaction"}
+
+                                ? t(
+                                    "Save Changes",
+                                    "រក្សាទុកការកែប្រែ"
+                                )
+
+                                : t(
+                                    "Add Transaction",
+                                    "បន្ថែមប្រតិបត្តិការ"
+                                )
+
+                        }
+
                     </button>
+
+
+                    {/* Cancel Editing Button */}
+
                     {isEditing && (
+
                         <button
                             type="button"
+                            className="secondary"
                             onClick={onCancel}
                             disabled={submitting}
                         >
-                            Cancel
-                        </button> 
+                            {t(
+                                "Cancel",
+                                "បោះបង់"
+                            )}
+                        </button>
+
                     )}
+
                 </fieldset>
 
-                {error && <p role="alert">{error}</p>}
+
+                {/* Error Message */}
+
+                {error && (
+
+                    <p role="alert">
+                        {error}
+                    </p>
+
+                )}
+
             </form>
+
         </section>
     );
 }
+
 
 export default TransactionForm;

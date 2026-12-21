@@ -1,6 +1,8 @@
 import {
+    Link,
     NavLink,
-    Outlet
+    Outlet,
+    useNavigate
 } from "react-router";
 
 import { useState } from "react";
@@ -17,6 +19,8 @@ import { logoutUser } from "../features/auth/authService";
 // ==========================================
 
 function Layout() {
+
+    const navigate = useNavigate();
 
     const {
         t,
@@ -84,12 +88,23 @@ function Layout() {
     // ==========================================
 
     async function handleLogout() {
+
         setBusy(true);
+
         setError("");
 
         try {
 
+            // End the current authentication session.
+
             await logoutUser();
+
+
+            // Redirect the user to the public home page.
+
+            navigate("/", {
+                replace: true
+            });
 
         } catch (error) {
 
@@ -110,14 +125,24 @@ function Layout() {
     return (
         <div className="app-shell">
 
-            {/* Sidebar */}
+
+            {/* ==================================
+                SIDEBAR
+                ================================== */}
 
             <aside className="sidebar">
 
 
                 {/* Application Brand */}
 
-                <div className="brand">
+                <Link
+                    to="/"
+                    className="brand"
+                    style={{
+                        color: "inherit",
+                        textDecoration: "none"
+                    }}
+                >
 
                     <span className="brand-mark">
                         F
@@ -125,7 +150,7 @@ function Layout() {
 
                     FinTrack
 
-                </div>
+                </Link>
 
 
                 {/* Navigation Links */}
@@ -162,8 +187,13 @@ function Layout() {
                 <div className="sidebar-foot">
 
                     <span>
+
                         {profile?.display_name}
+
                     </span>
+
+
+                    {/* Logout Button */}
 
                     <button
                         type="button"
@@ -171,22 +201,32 @@ function Layout() {
                         onClick={handleLogout}
                         disabled={busy}
                     >
+
                         {busy
+
                             ? t(
                                 "Logging out...",
                                 "កំពុងចាកចេញ..."
                             )
+
                             : t(
                                 "Log out",
                                 "ចាកចេញ"
                             )
+
                         }
+
                     </button>
 
+
+                    {/* Logout Error */}
+
                     {error && (
+
                         <p role="alert">
                             {error}
                         </p>
+
                     )}
 
                 </div>
@@ -194,15 +234,25 @@ function Layout() {
             </aside>
 
 
-            {/* Main Page Content */}
+            {/* ==================================
+                MAIN PAGE CONTENT
+                ================================== */}
 
             <div className="workspace">
 
+
+                {/* Profile Error */}
+
                 {profileError && (
+
                     <p role="alert">
                         {profileError}
                     </p>
+
                 )}
+
+
+                {/* Render Current Page */}
 
                 <Outlet />
 

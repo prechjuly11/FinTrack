@@ -1,8 +1,19 @@
 import {
     Routes,
     Route,
-    Navigate
+    Link
 } from "react-router";
+
+
+// ==========================================
+// IMPORT PUBLIC WEBSITE PAGES
+// ==========================================
+
+import HomePage from "./features/public/HomePage";
+
+import AboutPage from "./features/public/AboutPage";
+
+import ContactPage from "./features/public/ContactPage";
 
 
 // ==========================================
@@ -38,12 +49,19 @@ import SettingsPage from "./features/settings/SettingsPage";
 
 
 // ==========================================
-// IMPORT ROUTE GUARDS AND LAYOUT
+// IMPORT ROUTE GUARDS
 // ==========================================
 
 import GuestRoute from "./routes/GuestRoute";
 
 import ProtectedRoute from "./routes/ProtectedRoute";
+
+
+// ==========================================
+// IMPORT APPLICATION LAYOUTS
+// ==========================================
+
+import PublicLayout from "./components/PublicLayout";
 
 import AppLayout from "./components/AppLayout";
 
@@ -65,32 +83,63 @@ function App() {
         <Routes>
 
 
-            {/* Default Route */}
+            {/* ==================================
+                PUBLIC WEBSITE ROUTES
+                ================================== */}
 
-            <Route
-                path="/"
-                element={
-                    <Navigate
-                        to="/dashboard"
-                        replace
-                    />
-                }
-            />
+            <Route element={<PublicLayout />}>
 
 
-            {/* Guest Routes */}
+                {/* Home Page */}
+
+                <Route
+                    path="/"
+                    element={<HomePage />}
+                />
+
+
+                {/* About Page */}
+
+                <Route
+                    path="/about"
+                    element={<AboutPage />}
+                />
+
+
+                {/* Contact Page */}
+
+                <Route
+                    path="/contact"
+                    element={<ContactPage />}
+                />
+
+            </Route>
+
+
+            {/* ==================================
+                GUEST AUTHENTICATION ROUTES
+                ================================== */}
 
             <Route element={<GuestRoute />}>
+
+
+                {/* Login Page */}
 
                 <Route
                     path="/login"
                     element={<LoginPage />}
                 />
 
+
+                {/* Register Page */}
+
                 <Route
                     path="/register"
                     element={<RegisterPage />}
                 />
+
+
+                {/* Forgot Password Page */}
 
                 <Route
                     path="/forgot-password"
@@ -100,7 +149,9 @@ function App() {
             </Route>
 
 
-            {/* Password Recovery Route */}
+            {/* ==================================
+                PASSWORD RECOVERY ROUTE
+                ================================== */}
 
             <Route
                 path="/reset-password"
@@ -108,7 +159,9 @@ function App() {
             />
 
 
-            {/* Protected Routes */}
+            {/* ==================================
+                PROTECTED APPLICATION ROUTES
+                ================================== */}
 
             <Route element={<ProtectedRoute />}>
 
@@ -178,12 +231,37 @@ function App() {
             </Route>
 
 
-            {/* Page Not Found */}
+            {/* ==================================
+                PAGE NOT FOUND
+                ================================== */}
 
             <Route
                 path="*"
                 element={
-                    <h1>404 - Page Not Found</h1>
+
+                    <div className="auth-card">
+
+                        <h1>
+                            404
+                        </h1>
+
+                        <h2>
+                            Page not found
+                        </h2>
+
+                        <p>
+                            The page you are looking for does not exist.
+                        </p>
+
+                        <Link
+                            to="/"
+                            className="primary-link"
+                        >
+                            Back to home
+                        </Link>
+
+                    </div>
+
                 }
             />
 

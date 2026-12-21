@@ -145,7 +145,7 @@ app.use(errorHandler);
 // START EXPRESS SERVER
 // ==========================================
 
-app.listen(PORT, () => {
+app.listen(PORT, "0.0.0.0", () => {
     console.log(
         `FinTrack API is running on port ${PORT}`
     );

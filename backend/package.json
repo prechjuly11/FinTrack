@@ -4,6 +4,9 @@
     "description": "REST API for FinTrack",
     "main": "src/server.js",
     "type": "module",
+    "engines": {
+    "node": ">=22.18.0 <23"
+    },
     "scripts": {
         "test": "node --test test/transaction.validation.test.js test/finance.validation.test.js",
         "start": "node --env-file-if-exists=.env src/server.js",

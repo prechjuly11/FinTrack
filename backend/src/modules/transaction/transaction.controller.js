@@ -35,7 +35,7 @@ function getCambodiaToday() {
     ).toISOString().slice(0, 10);
 }
 
-function validateTransactionInput(body) {
+export function validateTransactionInput(body) {
     const {
         category_id,
         type,
@@ -126,7 +126,7 @@ function validateTransactionInput(body) {
     };
 }
 
-function validateTransactionFilters(query) {
+export function validateTransactionFilters(query) {
     const {
         type,
         currency,

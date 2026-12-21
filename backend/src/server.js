@@ -5,6 +5,7 @@ import { notFound } from "./middleware/notFoundMiddleware.js";
 import { errorHandler } from "./middleware/errorMiddleware.js";
 import categoryRoutes from "./modules/category/category.routes.js";
 import transactionRoutes from "./modules/transaction/transaction.routes.js";
+import dashboardRoutes from "./modules/dashboard/dashboard.routes.js";
 
 const PORT = Number(process.env.PORT || 3000);
 
@@ -23,6 +24,8 @@ app.use("/api/profile", profileRoutes);
 app.use("/api/categories", categoryRoutes);
 
 app.use("/api/transactions", transactionRoutes);
+
+app.use("/api/dashboard", dashboardRoutes);
 
 app.use(notFound);
 

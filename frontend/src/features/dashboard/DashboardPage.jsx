@@ -3,6 +3,7 @@ import { useAuth } from "../auth/AuthContext";
 import { logoutUser } from "../auth/authService";
 import { apiGet } from "../../lib/apiClient";
 import { Link } from "react-router";
+import DashboardSummary from "./DashboardSummary";
 
 export default function DashboardPage() {
   const { user } = useAuth();
@@ -89,6 +90,8 @@ export default function DashboardPage() {
       >
         {loading ? "Logging out..." : "Log out"}
       </button>
+      <DashboardSummary />
+      <DashboardTrends />
       <nav> 
         <Link to="/categories">
             Manage Categories
